@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taskmastr</title>
+<meta name="description" content="Post photo proof of what you did. Friends approve it.">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light only">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Taskmastr">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/* White and blue only: white screens, blue for buttons, icons and highlights, dark text. No blue backgrounds, no dark mode. */
+:root{color-scheme:light only;--bg:#ffffff;--soft:#eef4ff;--soft2:#f6f9fe;--line:#e1e8f2;--line2:#cfdbec;--blue:#0a64e0;--blue2:#4c93f5;--ink:#0d1b2e;--mute:#5f6f86;--faint:#8b98ab;--bad:#c42b33;--tabh:60px;--r:20px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;background:var(--bg)}
+body{margin:0;color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1{font-size:32px;font-weight:800;letter-spacing:-.025em;line-height:1.1}
+h2{font-size:20px;font-weight:750;letter-spacing:-.01em;line-height:1.2}
+h3{font-size:18px;font-weight:700;line-height:1.25}
+#view{padding:calc(env(safe-area-inset-top) + 12px) max(18px,env(safe-area-inset-right)) calc(var(--tabh) + env(safe-area-inset-bottom) + 30px) max(18px,env(safe-area-inset-left));max-width:640px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:6px 0 18px}
+.date{color:var(--mute);font-size:15px;font-weight:600;margin-bottom:2px}
+.sec{margin:30px 0 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.muted{color:var(--mute)}
+.small{font-size:15px}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(13,27,46,.04)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 20px;border-radius:16px;background:var(--blue);color:#fff;font-weight:700;font-size:17px;width:100%}
+.btn:active{transform:scale(.985);opacity:.9}
+.btn.line{background:#fff;color:var(--blue);border:1.5px solid var(--line2)}
+.btn.sm{min-height:44px;width:auto;padding:0 16px;border-radius:13px;font-size:15px}
+.btn:disabled{opacity:.5}
+.lnk{color:var(--blue);font-weight:650;min-height:44px;display:inline-flex;align-items:center;gap:4px}
+.lnk.bad{color:var(--bad)}
+.ico{width:22px;height:22px;flex:none}
+.row{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+.grow{flex:1}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;border-radius:999px;padding:5px 10px;white-space:nowrap;flex:none}
+.chip svg{width:14px;height:14px}
+.chip.ok{background:var(--blue);color:#fff}
+.chip.wait{background:#fff;color:var(--blue);border:1.5px solid var(--line2)}
+.chip.todo{background:#fff;color:var(--mute);border:1.5px solid var(--line)}
+.photo{display:block;width:100%;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--soft2);margin-top:14px}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.details{color:var(--mute);font-size:15px;margin-top:2px}
+.empty{text-align:center;padding:36px 16px;color:var(--mute)}
+/* activity icons: blue line icons in soft blue rounded squares */
+.ai{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tile{width:48px;height:48px;border-radius:14px;background:var(--soft);color:var(--blue);display:grid;place-items:center;flex:none}
+.tile .ai{width:28px;height:28px}
+.tile.s{width:36px;height:36px;border-radius:11px}
+.tile.s .ai{width:22px;height:22px}
+.tile.xs{width:26px;height:26px;border-radius:8px}
+.tile.xs .ai{width:17px;height:17px}
+.act{display:flex;align-items:center;gap:14px}
+.act .t{flex:1}
+.act .t b{display:block;font-size:18px;line-height:1.25}
+.act .t span{display:block;font-size:14px;color:var(--mute);margin-top:1px}
+/* tab bar */
+#tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+#tabs button{height:var(--tabh);display:grid;place-items:center;align-content:center;gap:3px;font-size:12px;font-weight:650;color:var(--faint);position:relative}
+#tabs button svg{width:26px;height:26px}
+#tabs button.on{color:var(--blue)}
+.badge{position:absolute;top:5px;left:calc(50% + 7px);min-width:19px;height:19px;border-radius:10px;background:var(--blue);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px;border:2px solid #fff}
+/* segmented */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#f2f5f9;border-radius:14px;padding:4px;margin-bottom:16px}
+.seg button{min-height:42px;border-radius:11px;font-size:15px;font-weight:650;color:var(--mute)}
+.seg button.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(13,27,46,.12)}
+.av{width:46px;height:46px;border-radius:50%;background:#fff;color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:18px;flex:none;border:2px solid var(--line2)}
+.av.s{width:40px;height:40px;font-size:16px}
+.chev{width:18px;height:18px;color:var(--faint);flex:none}
+.post{padding:14px 14px 16px}
+.post .note{margin-top:12px}
+.post .by{font-size:14px;color:var(--mute);margin-top:12px;display:flex;align-items:center;gap:6px}
+.post .by svg{width:16px;height:16px;color:var(--blue)}
+.post .act2{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.grid3 button{aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--soft2);position:relative}
+.grid3 img{width:100%;height:100%;object-fit:cover;display:block}
+.grid3 .w{position:absolute;right:5px;top:5px;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--blue);display:grid;place-items:center}
+.grid3 .w svg{width:14px;height:14px}
+/* lists */
+.list{border:1.5px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff}
+.list>*{display:flex;align-items:center;gap:14px;padding:12px 16px;width:100%;text-align:left;min-height:64px}
+.list>*+*{border-top:1px solid var(--line)}
+.list .t{flex:1}
+.list .t b{display:block}
+.list .sub{font-size:14px;color:var(--mute)}
+.list.plain>*{min-height:56px}
+.days{font-size:14px;color:var(--blue);font-weight:650;white-space:nowrap}
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.presets button{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:16px;padding:8px 10px;font-size:15px;font-weight:650;color:var(--ink);background:#fff;text-align:left;min-height:56px}
+.presets button span{line-height:1.2}
+.presets button:active{border-color:var(--blue)}
+/* forms */
+label.f,.f{display:grid;gap:7px;font-weight:650;font-size:15px;margin-bottom:16px}
+.f small{font-weight:400;color:var(--mute)}
+input[type=text],input[type=email],input[type=password],select,textarea{font-size:16px;width:100%;min-height:52px;border:1.5px solid var(--line2);border-radius:14px;padding:12px 14px;background:#fff;-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px rgba(10,100,224,.15)}
+textarea{min-height:84px;resize:vertical}
+select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%230a64e0' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center;padding-right:40px}
+.daypick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.daypick button{height:46px;border-radius:14px;border:1.5px solid var(--line2);font-weight:700;font-size:15px;color:var(--mute);background:#fff}
+.daypick button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.icons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-height:236px;overflow:auto;padding:2px;-webkit-overflow-scrolling:touch}
+.icons button{aspect-ratio:1;border-radius:14px;background:var(--soft2);color:var(--blue);display:grid;place-items:center;border:1.5px solid transparent}
+.icons button .ai{width:26px;height:26px}
+.icons button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ichosen{font-weight:400;color:var(--mute);font-size:14px}
+.pick{display:grid;place-items:center;align-content:center;gap:8px;text-align:center;border:2px dashed var(--line2);border-radius:18px;min-height:190px;color:var(--blue);font-weight:700;position:relative;overflow:hidden;background:#fff;margin-bottom:16px}
+.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.pick img{width:100%;max-height:320px;object-fit:cover;display:block}
+.pick .tile{width:60px;height:60px;border-radius:18px}
+.pick .tile svg{width:30px;height:30px}
+.pick small{color:var(--mute);font-weight:400;font-size:14px}
+.err{color:var(--bad);font-size:15px;margin-bottom:12px}
+.note-box{border:1.5px solid var(--line2);border-radius:14px;padding:12px 14px;font-size:15px;color:var(--ink);margin-bottom:14px;background:#fff}
+.nudge{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1.5px solid var(--blue);border-radius:var(--r);padding:14px 16px;margin-bottom:12px;background:#fff}
+.nudge b{display:block}
+/* simple screens */
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1.5px solid var(--line);border-radius:var(--r);padding:12px 4px;text-align:center;margin-bottom:6px}
+.nums b{display:block;font-size:24px;font-weight:800;color:var(--blue);line-height:1.15}
+.nums b small{font-size:15px;color:var(--faint)}
+.nums span{font-size:12px;color:var(--mute)}
+.sec2{margin:28px 0 12px}
+.center{text-align:center}
+.foot-note{text-align:center;color:var(--mute);font-size:15px;margin:18px 0 4px}
+.card.done{width:100%;text-align:left}
+.card.done .t span{display:flex;align-items:center;gap:5px}
+.card.done svg.ok{width:15px;height:15px;color:var(--blue);flex:none}
+.thumb{width:56px;height:56px;border-radius:12px;overflow:hidden;background:var(--soft2);flex:none}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+svg.okm{width:15px;height:15px;color:var(--blue);vertical-align:-2px;margin-right:4px}
+.empty .tile{margin:0 auto 12px}
+.nudge .t{flex:1}
+/* week view: one card per person, swipe sideways */
+.wdots{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 12px;padding:0 18px 2px;scrollbar-width:none}
+.wdots::-webkit-scrollbar{display:none}
+.wdots button{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line2);font-size:15px;font-weight:650;color:var(--mute);background:#fff}
+.wdots button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.weeks{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:0 18px 4px;scroll-padding:0 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch;position:relative}
+.weeks::-webkit-scrollbar{display:none}
+.wcard{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;border:1.5px solid var(--line);border-radius:var(--r);padding:14px 14px 6px;background:#fff}
+.wcard>.act{margin-bottom:6px}
+.wcard>.act .t b{font-size:17px}
+.wcard .lnk{font-size:15px}
+.wcard .lnk .chev{color:var(--blue);width:16px;height:16px}
+.wd{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.wl{width:38px;flex:none;font-size:12px;font-weight:650;color:var(--mute);text-align:center;line-height:1.1;padding-top:3px}
+.wl b{display:block;font-size:17px;color:var(--ink)}
+.wd.now .wl b{color:#fff;background:var(--blue);border-radius:8px;padding:1px 0;margin-top:2px}
+.wi{flex:1;display:flex;flex-wrap:wrap;gap:6px;min-height:34px;align-items:center}
+.rest{color:var(--faint);font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 11px 0 9px;border-radius:11px;font-size:14px;font-weight:650;border:1.5px solid var(--line2);color:var(--ink);background:#fff;max-width:100%}
+.pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill .ai{width:17px;height:17px;flex:none;color:var(--blue)}
+.pill .st{width:14px;height:14px;flex:none}
+.pill.ok{background:var(--blue);border-color:var(--blue);color:#fff}
+.pill.ok .ai{color:#fff}
+.pill.wait{border-color:var(--blue);color:var(--blue);background:var(--soft)}
+.pill.miss{border-style:dashed;color:var(--faint)}
+.pill.miss .ai{color:var(--faint)}
+/* sheet */
+#sheet{position:fixed;inset:0;z-index:10}
+#sheet .bg{position:absolute;inset:0;background:rgba(13,27,46,.32);opacity:0;transition:opacity .25s}
+#sheet .card2{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow:auto;background:#fff;border-radius:24px 24px 0 0;padding:10px max(18px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 22px) max(18px,env(safe-area-inset-left));transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);max-width:640px;margin:0 auto;-webkit-overflow-scrolling:touch}
+#sheet.on .bg{opacity:1}
+#sheet.on .card2{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line2);margin:0 auto 14px}
+.shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px}
+.big img{width:100%;border-radius:16px;display:block;max-height:60vh;object-fit:contain;background:var(--soft2)}
+#toast{position:fixed;left:50%;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 14px);transform:translate(-50%,20px);background:#fff;color:var(--ink);border:1.5px solid var(--line2);box-shadow:0 8px 28px -8px rgba(13,27,46,.28);padding:12px 18px;border-radius:14px;font-size:15px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.hero{padding:44px 0 26px;text-align:center}
+.hero .logo{width:88px;height:88px;border-radius:22px;margin:0 auto 18px;display:block;border:1.5px solid var(--line);box-shadow:0 10px 30px -14px rgba(10,100,224,.45)}
+.hero p{color:var(--mute);margin-top:8px}
+@media(prefers-reduced-motion:reduce){#sheet .card2,#sheet .bg,#toast{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- app interface icons -->
+  <symbol id="i-logo" viewBox="0 0 24 24"><rect x="5.3" y="5" width="13.4" height="4.2" rx="1.1" fill="currentColor"/><rect x="9.8" y="5" width="4.4" height="14" rx="1.1" fill="currentColor"/></symbol>
+  <symbol id="i-today" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-feed" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9.5" r="1.8" fill="currentColor"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-crew" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 19.5c.6-3.4 3-5 6-5s5.4 1.6 6 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="9" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 14.2c2.3.2 3.7 1.6 4.2 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-me" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-wait" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.4 3.6-8.3.5 1.7 1.4 2.8 2.6 3.3C12 6.6 13.6 4.3 16 3c-.3 2.8.5 4.6 1.6 6.4 1 1.6 1.9 3.2 1.9 5.4 0 3.6-3.6 6.2-7.5 6.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+
+  <!-- activity icons: 24x24, line style; stroke comes from the .ai class -->
+  <symbol id="a-swim" viewBox="0 0 24 24"><circle cx="17" cy="6.5" r="2"/><path d="M4 12.5l5-3.5 3 2.5 2-1.5"/><path d="M2.5 16.5c1.6 0 2.1-1 3.9-1s2.1 1 3.9 1 2.1-1 3.9-1 2.1 1 3.9 1 1.9-.9 3.4-1"/><path d="M2.5 20.5c1.6 0 2.1-1 3.9-1s2.1 1 3.9 1 2.1-1 3.9-1 2.1 1 3.9 1 1.9-.9 3.4-1"/></symbol>
+  <symbol id="a-padel" viewBox="0 0 24 24"><g transform="rotate(45 12 12)"><rect x="7" y="1.5" width="10" height="12" rx="5"/><path d="M10.5 13.5l.5 2.5h2l.5-2.5M11 16v5.5h2V16"/><circle cx="10" cy="6" r=".9" fill="currentColor" stroke="none"/><circle cx="14" cy="6" r=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="9" r=".9" fill="currentColor" stroke="none"/></g><circle cx="19" cy="19" r="2"/></symbol>
+  <symbol id="a-tennis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 5.3a9.5 9.5 0 0 1 0 13.4"/><path d="M18 5.3a9.5 9.5 0 0 0 0 13.4"/></symbol>
+  <symbol id="a-gym" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></symbol>
+  <symbol id="a-run" viewBox="0 0 24 24"><circle cx="15.5" cy="4.5" r="2"/><path d="M8 9.5l3.5-1.5 3 2.5 3.5.5"/><path d="M12.5 8.5L10 13l3.5 2.5-1 5"/><path d="M10 13l-1.5 3.5H5"/></symbol>
+  <symbol id="a-bike" viewBox="0 0 24 24"><circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5l3.5-7h6.5l3 7M9 9.5l3.5 7h-7M14 6.5h2.5l-1 3"/></symbol>
+  <symbol id="a-walk" viewBox="0 0 24 24"><path d="M8 2.5c-1.7 0-3 2-3 4.5 0 2 .7 3.5 1 5h4c.3-1.5 1-3 1-5 0-2.5-1.3-4.5-3-4.5z"/><path d="M6 14.5h4V16a2 2 0 0 1-4 0z"/><path d="M16 6c1.7 0 3 2 3 4.5 0 2-.7 3.5-1 5h-4c-.3-1.5-1-3-1-5C13 8 14.3 6 16 6z"/><path d="M14 18.5h4V20a2 2 0 0 1-4 0z"/></symbol>
+  <symbol id="a-yoga" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M4 9.5h16M12 9.5v4.5M12 14l-5 6.5M12 14l5 6.5"/></symbol>
+  <symbol id="a-football" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8.2l3.6 2.6-1.4 4.2H9.8l-1.4-4.2z"/><path d="M12 3v5.2M15.6 10.8l4.9-1.6M14.2 15l3 4.2M9.8 15l-3 4.2M8.4 10.8L3.5 9.2"/></symbol>
+  <symbol id="a-basketball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.2 3.2 3.2 9.6 0 12.8M18.4 5.6c-3.2 3.2-3.2 9.6 0 12.8"/></symbol>
+  <symbol id="a-boxing" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 5-5h1.5A5.5 5.5 0 0 1 19 8.5V12a4.5 4.5 0 0 1-4.5 4.5H9A2 2 0 0 1 7 14.5z"/><path d="M7 11h3.5a1.75 1.75 0 0 1 0 3.5H8"/><rect x="8" y="16.5" width="9.5" height="4.5" rx="1.2"/></symbol>
+  <symbol id="a-hike" viewBox="0 0 24 24"><path d="M2.5 20l6.5-11 4 6.5 2.5-3.5 6 8z"/><circle cx="17" cy="6" r="2"/></symbol>
+  <symbol id="a-work" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18M11 12.5v1.5h2v-1.5"/></symbol>
+  <symbol id="a-phone" viewBox="0 0 24 24"><path d="M5.5 3.5h3l1.5 4.5-2 1.5a12 12 0 0 0 6.5 6.5l1.5-2 4.5 1.5v3a2 2 0 0 1-2 2A17 17 0 0 1 3.5 5.5a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="a-video" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/></symbol>
+  <symbol id="a-code" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="11" rx="1.5"/><path d="M2 19.5h20M10 8l-2 2 2 2M14 8l2 2-2 2"/></symbol>
+  <symbol id="a-study" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.5v14"/></symbol>
+  <symbol id="a-journal" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14 8l2.5 2.5M13 20h7"/></symbol>
+  <symbol id="a-meditate" viewBox="0 0 24 24"><path d="M12 5c2 2 3 4.3 3 7s-1 4.6-3 6.3c-2-1.7-3-3.6-3-6.3s1-5 3-7z"/><path d="M9.2 9.6C7 9.1 5 9.3 3 10c.4 4.6 3.9 8 9 8.3M14.8 9.6c2.2-.5 4.2-.3 6.2.4-.4 4.6-3.9 8-9 8.3"/></symbol>
+  <symbol id="a-sleep" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/><path d="M15 3.5h4l-4 4h4"/></symbol>
+  <symbol id="a-water" viewBox="0 0 24 24"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/></symbol>
+  <symbol id="a-meal" viewBox="0 0 24 24"><path d="M3 11.5h18c0 4.7-4 8.5-9 8.5s-9-3.8-9-8.5z"/><path d="M12 11.5c0-3.5 2-6 6-6.5-.3 3.8-2.5 6.3-6 6.5zM12 11.5c-.4-2.4-2-4-4.5-4.5"/></symbol>
+  <symbol id="a-clean" viewBox="0 0 24 24"><path d="M7.5 11a3 3 0 0 1 3-3h2a3 3 0 0 1 3 3v9a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1z"/><path d="M10 8V4.5h5.5l1.5 2M10 4.5H8"/><circle cx="19.5" cy="4" r=".9" fill="currentColor" stroke="none"/><circle cx="20.5" cy="7.5" r=".9" fill="currentColor" stroke="none"/><circle cx="19" cy="10.5" r=".9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="a-errands" viewBox="0 0 24 24"><path d="M2.5 4h2.5l2.2 10.3a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></symbol>
+  <symbol id="a-music" viewBox="0 0 24 24"><path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+  <symbol id="a-pray" viewBox="0 0 24 24"><circle cx="12.00" cy="2.80" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.10" cy="3.63" r="1.2" fill="currentColor" stroke="none"/><circle cx="17.37" cy="5.90" r="1.2" fill="currentColor" stroke="none"/><circle cx="18.20" cy="9.00" r="1.2" fill="currentColor" stroke="none"/><circle cx="17.37" cy="12.10" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.10" cy="14.37" r="1.2" fill="currentColor" stroke="none"/><circle cx="12.00" cy="15.20" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.90" cy="14.37" r="1.2" fill="currentColor" stroke="none"/><circle cx="6.63" cy="12.10" r="1.2" fill="currentColor" stroke="none"/><circle cx="5.80" cy="9.00" r="1.2" fill="currentColor" stroke="none"/><circle cx="6.63" cy="5.90" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.90" cy="3.63" r="1.2" fill="currentColor" stroke="none"/><path d="M12 16.5v3.5M10.3 22l1.7-2 1.7 2"/></symbol>
+  <symbol id="a-language" viewBox="0 0 24 24"><path d="M3.5 5.5h9M8 3.5v2M10.5 5.5c-.6 3.2-2.7 5.8-6 7.5M5.8 8.5c1 1.8 2.6 3.3 4.7 4.3"/><path d="M12.5 20.5l4-9 4 9M14 17.5h5"/></symbol>
+  <symbol id="a-money" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/><circle cx="6.5" cy="12" r=".9" fill="currentColor" stroke="none"/><circle cx="17.5" cy="12" r=".9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="a-heart" viewBox="0 0 24 24"><path d="M12 20s-8-4.7-8-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 8 2.4C20 15.3 12 20 12 20z"/></symbol>
+  <symbol id="a-pill" viewBox="0 0 24 24"><rect x="2.8" y="8.5" width="18.4" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M9.5 9.5l5 5"/></symbol>
+  <symbol id="a-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M10 2.5h4M18.5 6.5l1.5-1.5"/></symbol>
+  <symbol id="a-home" viewBox="0 0 24 24"><path d="M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5M10 20v-5h4v5"/></symbol>
+  <symbol id="a-paw" viewBox="0 0 24 24"><circle cx="6" cy="10" r="1.8"/><circle cx="9.8" cy="5.8" r="1.8"/><circle cx="14.2" cy="5.8" r="1.8"/><circle cx="18" cy="10" r="1.8"/><path d="M12 11.5c-2.5 0-5 3.5-5 6a2.5 2.5 0 0 0 2.5 2.5c1 0 1.5-.5 2.5-.5s1.5.5 2.5.5a2.5 2.5 0 0 0 2.5-2.5c0-2.5-2.5-6-5-6z"/></symbol>
+  <symbol id="a-plant" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12c0-4 2.5-7 7-7.5 0 4.5-3 7.5-7 7.5zM12 15.5c0-3-2-5.5-6.5-6 0 3.5 2.5 6 6.5 6z"/><path d="M7.5 21h9"/></symbol>
+  <symbol id="a-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5l8.5 6 8.5-6"/></symbol>
+  <symbol id="a-screen" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></symbol>
+  <symbol id="a-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="a-art" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.1" fill="currentColor" stroke="none"/><circle cx="10" cy="7.3" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="7.3" r="1.1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="a-bolt" viewBox="0 0 24 24"><path d="M13 2.5L4.5 13.5H12l-1 8 8.5-11H12z"/></symbol>
+  <symbol id="a-chat" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/></symbol>
+  <symbol id="a-car" viewBox="0 0 24 24"><path d="M5 16.5v-4l2-5.5A1.5 1.5 0 0 1 8.4 6h7.2a1.5 1.5 0 0 1 1.4 1L19 12.5v4"/><path d="M3.5 12.5h17v4h-17z"/><path d="M5.5 16.5V19M18.5 16.5V19"/><circle cx="7.5" cy="14.5" r=".9" fill="currentColor" stroke="none"/><circle cx="16.5" cy="14.5" r=".9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="a-star" viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></symbol>
+  <symbol id="a-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7 5.3-5.7"/></symbol>
+</svg>
+
+<main id="view"><div class="hero"><img class="logo" src="icons/icon-192.png" alt=""><h1>Taskmastr</h1><p>Loading…</p></div></main>
+
+<nav id="tabs" hidden>
+  <button data-tab="today"><svg><use href="#i-today"/></svg>Today</button>
+  <button data-tab="feed"><svg><use href="#i-feed"/></svg>Feed<span class="badge" id="okbadge" hidden></span></button>
+  <button data-tab="crew"><svg><use href="#i-crew"/></svg>Crew</button>
+  <button data-tab="me"><svg><use href="#i-me"/></svg>Me</button>
+</nav>
+
+<div id="sheet" hidden><div class="bg" data-do="close"></div><div class="card2" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>

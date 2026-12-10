@@ -1,0 +1,8 @@
+# Secrets and local Vercel link: never upload these
+.env*
+.vercel/
+# Local tool settings
+.claude/
+node_modules/
+# Old unrelated prototype page (not part of Taskmastr)
+/index.html
