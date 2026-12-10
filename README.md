@@ -22,6 +22,16 @@ Already set up from an older version (called Proof)? Run `supabase/migration-002
 
 When you change the app, bump the `CACHE` name in `app/sw.js` before deploying so phones pick up the new version.
 
+## Making changes (for friends)
+
+The live app updates by itself from this repo: every change saved to the `main` branch goes live in about a minute. Vercel's **Root Directory** is set to `app`.
+
+1. Open a file on GitHub (for example `app/app.js`), click the pencil icon, make your change, then click **Commit changes**.
+2. If you changed how the app looks or works, also open `app/sw.js` and bump the number in `CACHE` (for example `taskmastr-v4` to `taskmastr-v5`), so phones load the new version.
+3. Not a collaborator? Click **Fork**, make the change in your copy, and open a pull request. The owner merges it.
+
+Never upload `.env` files or tokens. `app/config.js` only holds the public Supabase key, which is meant to be public.
+
 ## 3. Put it on an iPhone
 
 1. Open the address in **Safari**.
